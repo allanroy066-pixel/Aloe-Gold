@@ -30,7 +30,7 @@ A static e-commerce site (no build step). Files:
 ## Updating products, prices and photos
 
 1. Open your live site, scroll to the footer, click **Staff sign in**. The first time, create a passcode.
-2. Click **Studio**, make your edits, then **Export for deployment**. A zip downloads.
+2. Click **Studio**, make your edits (products, category tile images, payment details), then **Export for deployment**. A zip downloads.
 3. Unzip it over this folder (it replaces `data/store.js` and adds files to `images/`).
 4. Redeploy (`npx vercel --prod`, or commit and push). Then open Studio and click **Discard changes** to clear the old draft preview.
 

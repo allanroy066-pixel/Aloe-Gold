@@ -233,3 +233,7 @@ td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;font
 footer .brand b{color:var(--gold)}footer .brand small{color:rgba(244,242,227,.6)}
 
 .draftbar{background:var(--gold);color:var(--on-gold);text-align:center;font-size:13px;font-weight:700;padding:8px 16px}
+
+.cat .art.has-img{height:170px;padding:0;overflow:hidden;background:var(--surface2);border:1px solid var(--line)}
+.cat .art.has-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.cat:hover .art.has-img img{transform:scale(1.05)}
