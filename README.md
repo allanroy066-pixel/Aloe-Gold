@@ -40,6 +40,10 @@ You can also edit `data/store.js` directly in any text editor.
 
 **My business** (after staff sign in) records sales, CC, points, estimated commission and rank progress. Records live in the browser on that device. Use **Backup** often and **Restore** to move to another device. Customer orders are sent to you on WhatsApp, and you log them with **Record a sale**.
 
+## Publish straight from the Studio
+
+In the Studio open the **Publish** tab, enter the repo (owner/name), branch and a fine-grained GitHub token with Contents read and write access to that one repo, then click **Publish to GitHub**. It commits your changes in one go and Vercel redeploys.
+
 ## Notes
 
 - The passcode only hides the editing tools. Anything in `data/store.js` is public by design.

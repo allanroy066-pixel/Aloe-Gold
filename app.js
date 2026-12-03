@@ -157,7 +157,7 @@ async function unlock(){const has=lget('ag-pass',''),pw=$('#pw').value;
  else{if(pw!==$('#pw2').value){$('#pw-err').textContent='The two passcodes do not match.';return}lset('ag-pass',await sha(pw))}
  try{sessionStorage.setItem('ag-admin','1')}catch(e){}
  enterStaff();ui.layer=null;$('#studio').innerHTML='';document.body.style.overflow='';render();toast('Signed in')}
-function enterStaff(){ROLE.edit=ROLE.owner=ROLE.assets=true;ui.orders=lget('ag-orders',[]);ui.cfg=Object.assign(ui.cfg,lget('ag-cfg',{}));const d=lget('ag-draft',null);if(d&&!D){D=d;ui.dirty=true}ui.imgs=lget('ag-imgs',{})}
+function enterStaff(){ROLE.edit=ROLE.owner=ROLE.assets=true;ui.orders=lget('ag-orders',[]);ui.cfg=Object.assign(ui.cfg,lget('ag-cfg',{}));const d=lget('ag-draft',null);if(d&&!D){D=d;ui.dirty=true}ui.imgs=lget('ag-imgs',{});ui.gh=Object.assign({repo:'allanroy066-pixel/Aloe-Gold',branch:'main',token:''},lget('ag-gh',{}))}
 function lockStaff(){try{sessionStorage.removeItem('ag-admin')}catch(e){}ROLE.edit=ROLE.owner=ROLE.assets=false;D=null;ui.layer=null;$('#studio').innerHTML='';document.body.style.overflow='';render()}
 function closeLayer(){ui.layer=null;$('#studio').innerHTML='';document.body.style.overflow='';render()}
 
@@ -165,8 +165,8 @@ function closeLayer(){ui.layer=null;$('#studio').innerHTML='';document.body.styl
 const setPath=(o,p,v)=>{const k=p.split('.');let t=o;while(k.length>1)t=t[k.shift()];t[k[0]]=v};
 let dt;const markDirty=()=>{ui.dirty=true;const b=$('#dirty');if(b)b.hidden=false;clearTimeout(dt);dt=setTimeout(()=>{if(D)lset('ag-draft',D)},400)};
 function openStudio(){if(!D)D=JSON.parse(JSON.stringify(S));ui.layer='studio';if(!ui.selP)ui.selP=D.products[0]&&D.products[0].id;ui.selC=ui.selC||(D.categories[0]&&D.categories[0].id);renderStudio()}
-function studioShell(inner){return `<div class="studio" role="dialog" aria-label="Studio"><header><h3>Studio</h3><span class="note" id="dirty" ${ui.dirty?'':'hidden'}>Draft kept on this device. Export to publish.</span><span class="sp"></span><button class="btn ghost sm" data-act="discard">Discard changes</button><button class="btn ghost sm" data-act="closestudio">Close</button><button class="btn sm" data-act="export">Export for deployment</button></header>
- <div class="tabs" role="tablist">${[['products','Products'],['categories','Categories'],['shop','Shop and payment']].map(t=>`<button class="tab" role="tab" aria-selected="${ui.tab===t[0]}" data-act="tab" data-id="${t[0]}">${t[1]}</button>`).join('')}</div><div class="main">${inner}</div></div>`}
+function studioShell(inner){return `<div class="studio" role="dialog" aria-label="Studio"><header><h3>Studio</h3><span class="note" id="dirty" ${ui.dirty?'':'hidden'}>Draft kept on this device. Publish to make it live.</span><span class="sp"></span><button class="btn ghost sm" data-act="discard">Discard changes</button><button class="btn ghost sm" data-act="closestudio">Close</button><button class="btn ghost sm" data-act="export">Download zip</button><button class="btn sm" data-act="ghpub">Publish to GitHub</button></header>
+ <div class="tabs" role="tablist">${[['products','Products'],['categories','Categories'],['shop','Shop and payment'],['publish','Publish']].map(t=>`<button class="tab" role="tab" aria-selected="${ui.tab===t[0]}" data-act="tab" data-id="${t[0]}">${t[1]}</button>`).join('')}</div><div class="main">${inner}</div></div>`}
 function plistHTML(){const q=ui.psearch.toLowerCase();return D.products.filter(p=>!q||p.name.toLowerCase().includes(q)||String(p.code).includes(q)).map(p=>`<button class="li" data-act="selp" data-id="${esc(p.id)}" aria-current="${ui.selP===p.id}"><span class="t">${pic(p)}</span><span><b>${esc(p.name)}</b><small>No. ${esc(p.code)} · ${esc(catOf(p.cat).name)}</small></span><small>${p.price>0?fmt(p.price):'No price'}</small></button>`).join('')}
 function uploadBlock(kind,cur,label,ph){return `<div class="imgbox"><div class="prev">${cur?`<img src="${esc(imgSrc(cur))}" alt="">`:ph}</div><div style="display:grid;gap:8px"><b style="font-size:14px">${label}</b>${ROLE.assets?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="upload" data-kind="${kind}">${ic('img')} ${cur?'Replace image':'Upload image'}</button>${cur?`<button class="btn sm ghost" data-act="rmimg" data-kind="${kind}">Remove</button>`:''}</div><span class="note">Wide photos (4:3) suit category tiles; PNG with a transparent background suits products. Images are resized, and saved into the images folder when you export.</span>`:'<span class="note">Image upload is available to editors signed in to claude.ai.</span>'}</div></div>`}
 function productForm(){const p=D.products.find(x=>x.id===ui.selP);if(!p)return '<div class="panel"><p>Select a product to edit, or add a new one.</p></div>';
@@ -186,7 +186,13 @@ function studioShop(){const s=D.settings,f=(k,l,t='text',ph='')=>`<label class="
  <div class="panel"><h4>Payment details</h4><div class="fgrid">${f('paybill','M-Pesa Paybill number')}${f('account','Paybill account number')}${f('foreverId','Forever ID')}</div><p class="note">These appear on the homepage, in the cart confirmation and in the footer.</p></div>
  <div class="panel"><h4>Contact and delivery</h4><div class="fgrid">${f('whatsapp','WhatsApp number (with country code)','text','2547XXXXXXXX')}${f('phone','Phone')}${f('email','Email','email')}${f('location','Location')}<label class="field full">Delivery note<textarea data-sb="settings.delivery">${esc(s.delivery)}</textarea></label>${f('priceDate','Price list label')}</div></div>
  <div class="panel"><h4>Display</h4><label class="switch"><input type="checkbox" data-sb="settings.heroPay" ${s.heroPay?'checked':''}> Show the M-Pesa Paybill card on the homepage banner</label><label class="switch"><input type="checkbox" data-sb="settings.showCC" ${s.showCC?'checked':''}> Show CC values to shoppers (staff always see them)</label></div></div>`}
-function renderStudio(){const t=ui.tab;$('#studio').innerHTML=studioShell(t==='products'?studioProducts():t==='categories'?studioCats():studioShop());document.body.style.overflow='hidden'}
+function studioPublish(){const g=ui.gh;return `<div style="max-width:760px;margin:0 auto;display:grid;gap:16px"><div class="panel"><h4>Publish to GitHub</h4>
+ <p class="note">One click saves your changes (products, prices, photos, category images, payment details) to your GitHub repo as a single commit. Vercel then redeploys the site, usually within a minute.</p>
+ <div class="fgrid"><label class="field">Repository (owner/name)<input data-gh="repo" value="${esc(g.repo)}"></label><label class="field">Branch<input data-gh="branch" value="${esc(g.branch)}"></label>
+ <label class="field full">GitHub access token<input data-gh="token" type="password" autocomplete="off" value="${esc(g.token)}" placeholder="github_pat_..."></label></div>
+ <div class="callout"><b>Create the token once:</b> GitHub, Settings, Developer settings, Fine-grained tokens, Generate new token. Under Repository access choose "Only select repositories" and pick this repo. Under Permissions set <b>Contents: Read and write</b>. Paste it above. It is kept on this device only, so use a token limited to this one repo.</div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="ghpub">Publish to GitHub</button></div><div id="gh-msg" class="note" role="status"></div></div></div>`}
+function renderStudio(){const t=ui.tab;$('#studio').innerHTML=studioShell(t==='products'?studioProducts():t==='categories'?studioCats():t==='publish'?studioPublish():studioShop());document.body.style.overflow='hidden'}
 function newId(){return 'n'+Date.now().toString(36)}
 async function shrink(file,max=1100){if(file.type==='image/svg+xml')return file;
  const bmp=await createImageBitmap(file),k=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
@@ -199,6 +205,23 @@ async function onFile(file){const kind=ui.pick;if(!file||!kind)return;toast('Pro
   const path='images/'+name+'.'+ext;ui.imgs[path]=data;lset('ag-imgs',ui.imgs);
   if(kind==='logo')D.settings.logo=path;else if(kind==='hero')D.settings.heroImg=path;else if(kind.startsWith('c:')){const c=D.categories.find(x=>x.id===kind.slice(2));if(c)c.img=path}else{const p=D.products.find(x=>x.id===kind.slice(2));if(p)p.img=path}
   markDirty();renderStudio();toast('Image added to your draft. Export when ready.')}catch(e){toast('Could not use that image. Try a PNG or JPG.')}}
+async function ghApi(path,opt={}){const g=ui.gh,r=await fetch('https://api.github.com/repos/'+g.repo+path,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+g.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},opt.headers||{})}));
+ if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(r.status===401?'The token was not accepted.':r.status===403||r.status===404?'No access to that repo with this token (check the repo name and Contents permission).':(m||'GitHub error '+r.status))}return r.json()}
+async function ghPublish(){const g=ui.gh,msg=t=>{const m=$('#gh-msg');if(m)m.textContent=t;toast(t)};
+ if(!g.token||!/^[^/\s]+\/[^/\s]+$/.test(g.repo||'')){ui.tab='publish';renderStudio();msg('Add your repository and access token first.');return}
+ const st=D||S,files=[{path:'data/store.js',content:'window.STORE = '+JSON.stringify(st,null,2)+';\n',enc:'utf-8'}];
+ const used=new Set([st.settings.logo,st.settings.heroImg].concat(st.products.map(p=>p.img)).concat(st.categories.map(c=>c.img)).filter(Boolean));
+ used.forEach(p=>{const d=ui.imgs[p];if(d&&d.startsWith('data:'))files.push({path:p,content:d.split(',')[1],enc:'base64'})});
+ const btns=$$('[data-act=ghpub]');btns.forEach(b=>b.disabled=true);
+ try{msg('Publishing…');
+  const ref=await ghApi('/git/ref/heads/'+encodeURIComponent(g.branch)),head=ref.object.sha,commit=await ghApi('/git/commits/'+head);
+  const tree=[];for(const f of files){const b=await ghApi('/git/blobs',{method:'POST',body:JSON.stringify({content:f.content,encoding:f.enc})});tree.push({path:f.path,mode:'100644',type:'blob',sha:b.sha})}
+  const nt=await ghApi('/git/trees',{method:'POST',body:JSON.stringify({base_tree:commit.tree.sha,tree})});
+  const nc=await ghApi('/git/commits',{method:'POST',body:JSON.stringify({message:'Update shop from Studio',tree:nt.sha,parents:[head]})});
+  await ghApi('/git/refs/heads/'+encodeURIComponent(g.branch),{method:'PATCH',body:JSON.stringify({sha:nc.sha})});
+  S=JSON.parse(JSON.stringify(st));D=null;ui.dirty=false;try{localStorage.removeItem('ag-draft')}catch(e){}
+  renderStudio();msg('Published. Vercel is redeploying; refresh the site in about a minute.');
+ }catch(e){msg(e.message||'Could not publish.')}finally{btns.forEach(b=>b.disabled=false)}}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 async function exportZip(){if(!window.JSZip){toast('The zip library did not load. Check your connection.');return}
  const z=new JSZip(),st=D||S;z.file('data/store.js','window.STORE = '+JSON.stringify(st,null,2)+';\n');
@@ -267,7 +290,7 @@ document.addEventListener('click',e=>{
   cdel:()=>{D.categories.splice(+t.dataset.i,1);markDirty();renderStudio()},
   upload:()=>{ui.pick=t.dataset.kind;$('#filepick').value='';$('#filepick').click()},
   rmimg:()=>{const k=t.dataset.kind;if(k==='logo')D.settings.logo='';else if(k==='hero')D.settings.heroImg='';else if(k.startsWith('c:'))D.categories.find(x=>x.id===k.slice(2)).img='';else D.products.find(x=>x.id===k.slice(2)).img='';markDirty();renderStudio()},
-  export:exportZip,closestudio:()=>{ui.layer=null;$('#studio').innerHTML='';document.body.style.overflow='';render()},discard:()=>{ui.dirty=false;D=null;try{localStorage.removeItem('ag-draft')}catch(e){}ui.layer=null;$('#studio').innerHTML='';document.body.style.overflow='';render()},backup,restore:()=>$('#restorepick').click(),
+  export:exportZip,ghpub:ghPublish,closestudio:()=>{ui.layer=null;$('#studio').innerHTML='';document.body.style.overflow='';render()},discard:()=>{ui.dirty=false;D=null;try{localStorage.removeItem('ag-draft')}catch(e){}ui.layer=null;$('#studio').innerHTML='';document.body.style.overflow='';render()},backup,restore:()=>$('#restorepick').click(),
   period:()=>{ui.dash=id;renderDash()},
   sale:()=>{ui.sale={items:[],name:'',phone:'',date:new Date().toISOString().slice(0,10),status:'paid'};ovSale()},
   sladd:()=>{readSale();const q=Math.max(1,parseInt($('#sl-qty').value)||1),pid=$('#sl-prod').value,ex=ui.sale.items.find(i=>i.id===pid);ex?ex.qty+=q:ui.sale.items.push({id:pid,qty:q});ovSale()},
@@ -283,6 +306,7 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='psearch'){ui.psearch=t.value;$('#plist').innerHTML=plistHTML();return}
  if(t.dataset.sb){setPath(D,t.dataset.sb,t.type==='checkbox'?t.checked:t.value);markDirty()}
  else if(t.dataset.pb){const p=D.products.find(x=>x.id===ui.selP),k=t.dataset.pb;p[k]=t.type==='checkbox'?t.checked:(k==='price'||k==='cc')?(parseFloat(t.value)||0):(k==='code'?t.value.trim():t.value);markDirty()}
+ else if(t.dataset.gh){ui.gh[t.dataset.gh]=t.value.trim();lset('ag-gh',ui.gh)}
  else if(t.dataset.cb){const [i,k]=t.dataset.cb.split('.');D.categories[+i][k]=t.value;markDirty()}
  else if(t.dataset.rk){const [i,k]=t.dataset.rk.split('.');ui.cfg.ranks[+i][k]=k==='cc'?(parseFloat(t.value)||0):t.value}
 });
