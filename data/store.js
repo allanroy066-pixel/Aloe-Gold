@@ -25,28 +25,28 @@ window.STORE = {
       "name": "Combo Packs",
       "blurb": "Programme packs that bundle Forever products into one order.",
       "shape": "box",
-      "img": ""
+      "img": "images/cat-combo.webp"
     },
     {
       "id": "aloe",
       "name": "Aloe Drinks",
       "blurb": "Aloe vera drinking gels, nectars and blends.",
       "shape": "bottle",
-      "img": ""
+      "img": "images/cat-aloe.webp"
     },
     {
       "id": "nutrition",
       "name": "Nutrition Supplements",
       "blurb": "Daily supplements and specialty formulas.",
       "shape": "jar",
-      "img": ""
+      "img": "images/cat-nutrition.webp"
     },
     {
       "id": "skin",
       "name": "Personal & Skin Care",
       "blurb": "Aloe-based skin, body and personal care.",
       "shape": "tube",
-      "img": ""
+      "img": "images/cat-skin.webp"
     }
   ],
   "products": [
