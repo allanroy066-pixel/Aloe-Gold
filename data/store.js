@@ -15,7 +15,7 @@ window.STORE = {
     "delivery": "Delivery across Kenya. Delivery cost is confirmed with you before dispatch.",
     "showCC": false,
     "priceDate": "Retail price list effective June 2026",
-    "logo": "",
+    "logo": "images/logo.webp",
     "heroImg": "",
     "heroPay": false
   },
